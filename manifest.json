@@ -1,0 +1,10 @@
+{
+  "name": "Medidor de cajas",
+  "short_name": "Cajas",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f2ee",
+  "theme_color": "#ffcc00",
+  "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+}

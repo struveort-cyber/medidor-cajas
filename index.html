@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffcc00">
+<title>Medidor de cajas</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f2ee,#121212);--card:light-dark(#fff,#1d1d1d);--ink:light-dark(#141414,#f2f2f2);--soft:light-dark(#5d5d58,#a8a8a2);--line:light-dark(#dcdad2,#333);--y:#ffcc00;--yd:#e0b000;--red:light-dark(#c62828,#ff6b6b)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Public Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2{font-family:Archivo,system-ui,sans-serif;margin:0;line-height:1.1}
+header{background:var(--y);color:#141414;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;display:flex;align-items:center;gap:12px}
+header h1{font-size:24px;font-weight:800;flex:1}
+header select{font:600 15px "Public Sans",sans-serif;background:#141414;color:var(--y);border:0;border-radius:8px;padding:8px 10px;min-height:40px}
+main{max-width:640px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+label small{font-weight:400;color:var(--soft)}
+input{width:100%;font:500 18px "Public Sans",sans-serif;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:50px}
+input:focus,button:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:1px}
+.row{display:flex;gap:8px;align-items:stretch}
+.row input{flex:1}
+.dims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dims span{display:block;font-size:13px;color:var(--soft);margin-bottom:4px}
+button{font:600 16px "Public Sans",sans-serif;border:0;border-radius:10px;padding:12px 16px;min-height:50px;cursor:pointer;background:var(--ink);color:var(--bg)}
+button.y{background:var(--y);color:#141414}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.wide{width:100%;margin-top:10px}
+button:disabled{opacity:.45}
+.big{font-size:19px;min-height:60px}
+.hint{font-size:14px;color:var(--soft);margin:8px 0 0}
+.calc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.calc div{background:var(--bg);border-radius:10px;padding:10px}
+.calc b{display:block;font-family:Archivo,sans-serif;font-size:22px}
+.calc span{font-size:13px;color:var(--soft)}
+#prev{display:none;margin-top:10px;max-width:160px;border-radius:8px}
+.acts{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:8px;z-index:5}
+nav button{background:transparent;color:var(--soft)}
+nav button[aria-current=page]{background:var(--y);color:#141414}
+.rec{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start}
+.rec img,.rec .ph{width:64px;height:64px;object-fit:cover;border-radius:8px;background:var(--bg)}
+.rec h2{font-size:17px;word-break:break-all}
+.rec p{margin:2px 0;font-size:15px}
+.rec .meta{color:var(--soft);font-size:13px}
+.rec .btns{display:flex;gap:8px;margin-top:8px}
+.rec .btns button{min-height:40px;padding:8px 12px;font-size:14px}
+.empty{text-align:center;color:var(--soft);padding:32px 12px}
+.exp{display:grid;gap:8px}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#141414;color:#fff;padding:12px 16px;border-radius:10px;font-size:15px;max-width:92vw;z-index:30;display:none}
+.ov{position:fixed;inset:0;background:#000;z-index:20;display:flex;flex-direction:column}
+.ov[hidden]{display:none}
+.ovbar{padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:#000;color:#fff;display:flex;gap:10px;align-items:center}
+.ovbar p{flex:1;margin:0;font-size:15px}
+#ar{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;justify-content:space-between;background:transparent;color:#fff}
+#ar[hidden]{display:none}
+#arTop{margin:calc(12px + env(safe-area-inset-top)) 12px 0;background:rgba(0,0,0,.72);padding:12px 14px;border-radius:12px;font-size:17px;font-weight:600}
+#arTop small{display:block;font-weight:400;font-size:14px;color:#ddd;margin-top:4px}
+#arDot{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid var(--y);border-radius:50%;pointer-events:none}
+#arBot{margin:0 12px calc(12px + env(safe-area-inset-bottom));display:grid;gap:8px}
+#arRes{background:rgba(0,0,0,.8);border-radius:12px;padding:12px 14px;font:800 24px Archivo,sans-serif;text-align:center;display:none}
+#arBot .row button{flex:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Medidor de cajas</h1>
+<select id="units" aria-label="Unidades">
+<option value="in-lb">pulg · lb</option>
+<option value="cm-kg">cm · kg</option>
+</select>
+</header>
+
+<main>
+<section id="v-new">
+<div class="card">
+<label for="desc">Descripción</label>
+<input id="desc" autocomplete="off" placeholder="Ej.: caja de Amazon, licuadora">
+<label for="trk" style="margin-top:12px">Tracking number</label>
+<input id="trk" autocomplete="off" autocapitalize="characters" placeholder="Ej.: TBA123456789000">
+<label for="sku" style="margin-top:12px">SKU</label>
+<input id="sku" autocomplete="off" autocapitalize="characters" placeholder="Ej.: AB-1234">
+</div>
+
+<div class="card">
+<label for="wt">Peso <small id="wtU">(lb)</small></label>
+<input id="wt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.0">
+</div>
+
+<div class="card">
+<label>Medidas <small id="dimU">(pulgadas)</small></label>
+<div class="dims">
+<div><span>Largo</span><input id="L" type="number" inputmode="decimal" step="0.1" min="0" aria-label="Largo"></div>
+<div><span>Ancho</span><input id="W" type="number" inputmode="decimal" step="0.1" min="0" aria-label="Ancho"></div>
+<div><span>Alto</span><input id="H" type="number" inputmode="decimal" step="0.1" min="0" aria-label="Alto"></div>
+</div>
+<button class="y wide" id="bAR" type="button">Medir con la cámara (AR)</button>
+<p class="hint" id="arHint">Comprobando si este teléfono puede medir con AR…</p>
+</div>
+
+<div class="card">
+<label>Foto <small>(opcional)</small></label>
+<button class="ghost wide" id="bPhoto" type="button" style="margin-top:0">Tomar foto</button>
+<input id="photo" type="file" accept="image/*" capture="environment" hidden>
+<img id="prev" alt="Foto de la caja">
+</div>
+
+<div class="card calc">
+<div><b id="vol">0</b><span id="volU">pies³</span></div>
+<div><b id="dimw">0</b><span id="dimwU">peso dimensional (lb, ÷139)</span></div>
+</div>
+
+<div class="acts">
+<button class="y big" id="bSave" type="button">Guardar caja</button>
+<button class="ghost big" id="bClear" type="button">Limpiar</button>
+</div>
+</section>
+
+<section id="v-list" hidden>
+<div class="card exp">
+<button class="y" id="bCopy" type="button">Copiar todo para Excel / Sheets</button>
+<div class="row">
+<button class="ghost" id="bCsv" type="button" style="flex:1">Descargar CSV</button>
+<button class="ghost" id="bShare" type="button" style="flex:1">Compartir</button>
+</div>
+<p class="hint">Copiar: abre una hoja de Google o Excel y pega en la celda A1.</p>
+</div>
+<div id="list"></div>
+</section>
+</main>
+
+<nav>
+<button id="tNew" type="button" aria-current="page">Nueva caja</button>
+<button id="tList" type="button">Lista (<span id="cnt">0</span>)</button>
+</nav>
+
+<div id="ar" hidden>
+<div id="arTop">Mueve el teléfono despacio para que detecte el piso.<small></small></div>
+<div id="arDot"></div>
+<div id="arBot">
+<div id="arRes"></div>
+<div class="row">
+<button class="ghost" id="arUndo" type="button" style="background:rgba(0,0,0,.6);color:#fff;border-color:#666">Deshacer</button>
+<button class="ghost" id="arExit" type="button" style="background:rgba(0,0,0,.6);color:#fff;border-color:#666">Salir</button>
+<button class="y" id="arUse" type="button" disabled>Usar</button>
+</div>
+</div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script type="module">
+{
+const $=s=>document.querySelector(s);
+const KEY='medidor-cajas-v1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let recs=[],cfg={u:'in-lb'},photo='',editId=null;
+try{recs=JSON.parse(localStorage.getItem(KEY))||[];cfg=JSON.parse(localStorage.getItem(KEY+'-cfg'))||cfg}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(recs));localStorage.setItem(KEY+'-cfg',JSON.stringify(cfg));return true}catch(e){toast('Memoria llena: exporta y borra cajas viejas.');return false}};
+
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2600)}
+
+const imp=()=>cfg.u==='in-lb';
+function applyUnits(){
+  $('#units').value=cfg.u;
+  $('#wtU').textContent=imp()?'(lb)':'(kg)';
+  $('#dimU').textContent=imp()?'(pulgadas)':'(cm)';
+  calc();
+}
+const num=id=>parseFloat($(id).value)||0;
+function calc(){
+  const v=num('#L')*num('#W')*num('#H');
+  $('#vol').textContent=(imp()?v/1728:v/1e6).toFixed(imp()?2:3);
+  $('#volU').textContent=imp()?'pies³':'m³';
+  $('#dimw').textContent=(imp()?v/139:v/5000).toFixed(1);
+  $('#dimwU').textContent=imp()?'peso dimensional (lb, ÷139)':'peso dimensional (kg, ÷5000)';
+}
+['#L','#W','#H'].forEach(s=>$(s).addEventListener('input',calc));
+$('#units').addEventListener('change',e=>{cfg.u=e.target.value;persist();applyUnits()});
+
+function clearForm(){['#desc','#trk','#sku','#wt','#L','#W','#H'].forEach(s=>$(s).value='');photo='';$('#prev').style.display='none';editId=null;$('#bSave').textContent='Guardar caja';calc()}
+$('#bClear').addEventListener('click',clearForm);
+
+$('#bSave').addEventListener('click',()=>{
+  const desc=$('#desc').value.trim(),trk=$('#trk').value.trim(),sku=$('#sku').value.trim();
+  if(!desc&&!trk&&!sku&&!num('#wt')&&!num('#L')){toast('Pon al menos una descripción, el peso o las medidas.');return}
+  const now=new Date();
+  const r={id:editId||Date.now(),t:now.toLocaleDateString('es')+' '+now.toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'}),desc,trk,sku,wt:num('#wt'),L:num('#L'),W:num('#W'),H:num('#H'),u:cfg.u,photo};
+  const i=recs.findIndex(x=>x.id===editId);
+  if(i>=0){r.t=recs[i].t;recs[i]=r}else recs.unshift(r);
+  if(!persist()){if(i<0)recs.shift();return}
+  navigator.vibrate?.(60);
+  toast(i>=0?'Caja actualizada.':'Caja guardada ('+recs.length+').');
+  clearForm();render();
+  $('#desc').focus();
+});
+
+/* foto */
+$('#bPhoto').addEventListener('click',()=>$('#photo').click());
+$('#photo').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{photo=await shrink(f);$('#prev').src=photo;$('#prev').style.display='block'}catch(err){toast('No se pudo leer la foto.')}
+  e.target.value='';
+});
+function shrink(file){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,420/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);ok(c.toDataURL('image/jpeg',.6))};img.onerror=no;img.src=URL.createObjectURL(file)})}
+
+/* lista */
+const unitTxt=r=>r.u==='in-lb'?['in','lb']:['cm','kg'];
+function render(){
+  $('#cnt').textContent=recs.length;
+  $('#list').innerHTML=recs.length?recs.map(r=>{const [d,w]=unitTxt(r);return `<div class="card rec">
+${r.photo?`<img src="${esc(r.photo)}" alt="">`:'<div class="ph"></div>'}
+<div><h2>${esc(r.desc||'Sin descripción')}</h2>
+<p>${r.wt?esc(r.wt)+' '+w:'Sin peso'} · ${r.L||r.W||r.H?`${esc(r.L)} × ${esc(r.W)} × ${esc(r.H)} ${d}`:'Sin medidas'}</p>
+${r.trk?`<p class="meta">Tracking: ${esc(r.trk)}</p>`:''}${r.sku?`<p class="meta">SKU: ${esc(r.sku)}</p>`:''}
+<p class="meta">${esc(r.t)}</p>
+<div class="btns"><button class="ghost" data-ed="${r.id}" type="button">Editar</button><button class="ghost" data-del="${r.id}" type="button" style="color:var(--red)">Borrar</button></div></div></div>`}).join(''):'<p class="empty">Todavía no hay cajas guardadas.</p>';
+}
+$('#list').addEventListener('click',e=>{
+  const ed=e.target.dataset.ed,del=e.target.dataset.del;
+  if(del){
+    if(e.target.dataset.sure){recs=recs.filter(r=>r.id!=del);persist();render();toast('Caja borrada.')}
+    else{e.target.dataset.sure=1;e.target.textContent='¿Seguro?';setTimeout(()=>{if(e.target.isConnected){delete e.target.dataset.sure;e.target.textContent='Borrar'}},3000)}
+  }
+  if(ed){const r=recs.find(x=>x.id==ed);if(!r)return;editId=r.id;cfg.u=r.u;applyUnits();$('#desc').value=r.desc||'';$('#trk').value=r.trk||'';$('#sku').value=r.sku||'';$('#wt').value=r.wt||'';$('#L').value=r.L||'';$('#W').value=r.W||'';$('#H').value=r.H||'';photo=r.photo||'';$('#prev').src=photo;$('#prev').style.display=photo?'block':'none';$('#bSave').textContent='Guardar cambios';calc();show('new')}
+});
+
+const cols=['Fecha','Descripción','Tracking','SKU','Peso','Unidad peso','Largo','Ancho','Alto','Unidad medida'];
+const rows=()=>recs.slice().reverse().map(r=>{const [d,w]=unitTxt(r);return [r.t,r.desc||'',r.trk||'',r.sku||'',r.wt||'',w,r.L||'',r.W||'',r.H||'',d]});
+const tsv=()=>[cols,...rows()].map(a=>a.map(v=>String(v).replace(/[\t\n]/g,' ')).join('\t')).join('\n');
+const csv=()=>'﻿'+[cols,...rows()].map(a=>a.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+const fname=()=>'cajas-'+new Date().toLocaleDateString('en-CA')+'.csv';
+$('#bCopy').addEventListener('click',async()=>{if(!recs.length)return toast('No hay cajas.');try{await navigator.clipboard.writeText(tsv());toast('Copiado. Pégalo en la hoja.')}catch(e){toast('No se pudo copiar.')}});
+$('#bCsv').addEventListener('click',()=>{if(!recs.length)return toast('No hay cajas.');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));a.download=fname();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
+$('#bShare').addEventListener('click',async()=>{
+  if(!recs.length)return toast('No hay cajas.');
+  const f=new File([csv()],fname(),{type:'text/csv'});
+  try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f],title:'Cajas'});else await navigator.share({text:tsv()})}catch(e){if(e.name!=='AbortError')toast('Este teléfono no deja compartir aquí. Usa Descargar.')}
+});
+
+/* pestañas */
+function show(v){$('#v-new').hidden=v!=='new';$('#v-list').hidden=v!=='list';$('#tNew').toggleAttribute('aria-current',v==='new');$('#tList').toggleAttribute('aria-current',v==='list');if(v==='new')$('#tNew').setAttribute('aria-current','page');else $('#tList').setAttribute('aria-current','page');scrollTo(0,0)}
+$('#tNew').addEventListener('click',()=>show('new'));
+$('#tList').addEventListener('click',()=>show('list'));
+
+/* medir con AR (WebXR) */
+const arOK=(async()=>{try{return !!(navigator.xr&&await navigator.xr.isSessionSupported('immersive-ar'))}catch(e){return false}})();
+arOK.then(ok=>{$('#bAR').disabled=!ok;$('#arHint').textContent=ok?'Toca el piso junto a la caja y luego 3 esquinas de la tapa. Si el punto no se pega bien a la caja, mide con cinta y escríbelo.':'Este navegador no puede medir con AR. Usa Chrome en un Android con ARCore, o escribe las medidas.'});
+$('#bAR').addEventListener('click',startAR);
+
+const steps=['1 de 4 · Apunta al PISO al lado de la caja y toca la pantalla.','2 de 4 · Apunta a una ESQUINA de arriba de la caja y toca.','3 de 4 · Toca la esquina de al lado (largo).','4 de 4 · Toca la otra esquina (ancho).','Listo. Revisa y toca Usar.'];
+let THREE=null;
+async function startAR(){
+  const ui=$('#ar');
+  try{THREE=THREE||await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')}catch(e){toast('Necesitas internet la primera vez para usar AR.');return}
+  ui.hidden=false;
+  let session;
+  try{session=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test'],optionalFeatures:['dom-overlay'],domOverlay:{root:ui}})}
+  catch(e){ui.hidden=true;toast('No se pudo abrir AR: '+e.message);return}
+  const R=new THREE.WebGLRenderer({alpha:true,antialias:true});
+  R.setPixelRatio(devicePixelRatio);R.setSize(innerWidth,innerHeight);R.xr.enabled=true;R.xr.setReferenceSpaceType('local');
+  R.domElement.style.cssText='position:fixed;inset:0;z-index:24';document.body.appendChild(R.domElement);
+  await R.xr.setSession(session);
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera();
+  const yel=new THREE.MeshBasicMaterial({color:0xffcc00}),grn=new THREE.MeshBasicMaterial({color:0x22c55e});
+  const ret=new THREE.Mesh(new THREE.RingGeometry(.012,.02,32).rotateX(-Math.PI/2),yel);ret.matrixAutoUpdate=false;ret.visible=false;scene.add(ret);
+  const viewer=await session.requestReferenceSpace('viewer');
+  let src;try{src=await session.requestHitTestSource({space:viewer,entityTypes:['plane','point']})}catch(e){src=await session.requestHitTestSource({space:viewer})}
+  const pts=[],objs=[],cur=new THREE.Vector3();let has=false,res=null;
+  const hd=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+  const conv=m=>imp()?m*39.3701:m*100;
+  const fmt=m=>conv(m).toFixed(1)+(imp()?' in':' cm');
+  const top=$('#arTop'),sub=top.querySelector('small');
+  function draw(){
+    objs.forEach(o=>scene.remove(o));objs.length=0;
+    pts.forEach((p,i)=>{const s=new THREE.Mesh(new THREE.SphereGeometry(.008,12,12),i?yel:grn);s.position.copy(p);scene.add(s);objs.push(s)});
+    if(pts.length>2){const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.slice(1)),new THREE.LineBasicMaterial({color:0xffcc00}));scene.add(l);objs.push(l)}
+    res=null;$('#arRes').style.display='none';$('#arUse').disabled=true;
+    if(pts.length===4){
+      const [f,a,b,c]=pts;const H=Math.abs((a.y+b.y+c.y)/3-f.y);
+      res={L:conv(hd(a,b)),W:conv(hd(b,c)),H:conv(H)};
+      $('#arRes').textContent=`${res.L.toFixed(1)} × ${res.W.toFixed(1)} × ${res.H.toFixed(1)} ${imp()?'in':'cm'}`;$('#arRes').style.display='block';$('#arUse').disabled=false;
+    }
+    top.firstChild.textContent=steps[pts.length];
+  }
+  const noSel=e=>e.preventDefault();
+  ['#arUndo','#arExit','#arUse','#arRes'].forEach(s=>$(s).addEventListener('beforexrselect',noSel));
+  const onSel=()=>{if(!has||pts.length>=4)return;pts.push(cur.clone());navigator.vibrate?.(40);draw()};
+  const undo=()=>{pts.pop();draw()};
+  const exit=()=>session.end();
+  const use=()=>{if(!res)return;$('#L').value=res.L.toFixed(1);$('#W').value=res.W.toFixed(1);$('#H').value=res.H.toFixed(1);calc();session.end();toast('Medidas puestas. Revísalas.')};
+  session.addEventListener('select',onSel);
+  $('#arUndo').addEventListener('click',undo);$('#arExit').addEventListener('click',exit);$('#arUse').addEventListener('click',use);
+  top.firstChild.textContent='Mueve el teléfono despacio para que detecte el piso.';
+  R.setAnimationLoop((t,frame)=>{
+    if(!frame)return;
+    const hits=frame.getHitTestResults(src);
+    if(hits.length){const p=hits[0].getPose(R.xr.getReferenceSpace());ret.visible=true;ret.matrix.fromArray(p.transform.matrix);const q=p.transform.position;cur.set(q.x,q.y,q.z);
+      if(!has&&!pts.length)top.firstChild.textContent=steps[0];has=true}
+    else{ret.visible=false;has=false}
+    const n=pts.length;
+    sub.textContent=has&&n===1?'Altura aquí: '+fmt(Math.abs(cur.y-pts[0].y)):has&&(n===2||n===3)?'Distancia: '+fmt(hd(pts[n-1],cur)):'';
+    R.render(scene,cam);
+  });
+  session.addEventListener('end',()=>{
+    R.setAnimationLoop(null);try{src.cancel()}catch(e){}
+    $('#arUndo').removeEventListener('click',undo);$('#arExit').removeEventListener('click',exit);$('#arUse').removeEventListener('click',use);
+    R.domElement.remove();R.dispose();ui.hidden=true;$('#arRes').style.display='none';sub.textContent='';
+  });
+}
+
+applyUnits();render();
+}
+</script>
+</body>
+</html>
